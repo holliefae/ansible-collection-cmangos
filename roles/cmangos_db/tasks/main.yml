@@ -1,0 +1,18 @@
+---
+
+- name: Configure realmlist
+  ansible.mysql.mysql_query:
+    login_host: "{{ cmangos_install_db_address | default(ansible_facts.default_ipv4.address) }}"
+    login_port: "{{ cmangos_install_db_port | default('63306') }}"
+    login_user: root
+    login_password: "{{ cmangos_install_db_superpwd }}"
+    login_db: realmd
+    query: >-
+      UPDATE realmlist
+      SET name = %s, address = %s, port = %s, icon = %s
+      WHERE id = 1
+    positional_args:
+      - "{{ cmangos_db_realm_name }}"
+      - "{{ cmangos_db_realm_address }}"
+      - "{{ cmangos_db_realm_port }}"
+      - "{{ cmangos_db_realm_icon }}"

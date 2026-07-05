@@ -1,0 +1,4 @@
+---
+
+cmangos_deploy_state: present
+cmangos_deploy_rebuild: auto

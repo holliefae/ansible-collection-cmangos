@@ -1,0 +1,17 @@
+---
+
+- name: Ensure images are tagged
+  community.docker.docker_image_tag:
+    name: "acore/ac-wotlk-{{ item | regex_replace('^ac-', '') }}"
+    tag: "{{ cmangos_build_image_tag }}"
+    repository:
+      - "{{ cmangos_build_registry_address }}/acore/ac-wotlk-{{ item | regex_replace('^ac-', '') }}"
+  loop: "{{ cmangos_build_images_list }}"
+  become: true
+
+- name: Ensure images are pushed
+  community.docker.docker_image_push:
+    name: "{{ cmangos_build_registry_address }}/acore/ac-wotlk-{{ item | regex_replace('^ac-', '') }}"
+    tag: "{{ cmangos_build_image_tag }}"
+  loop: "{{ cmangos_build_images_list }}"
+  become: true

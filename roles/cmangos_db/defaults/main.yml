@@ -1,0 +1,6 @@
+---
+
+cmangos_db_realm_name: cmangos
+cmangos_db_realm_address: "127.0.0.1"
+cmangos_db_realm_port: "{{ cmangos_install_mangosd_port }}"
+cmangos_db_realm_icon: "{{ cmangos_install_realm_type }}"

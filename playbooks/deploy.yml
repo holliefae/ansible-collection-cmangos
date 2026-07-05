@@ -1,0 +1,12 @@
+---
+
+- name: Deploy cmangos
+  hosts: cmangos
+  vars:
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+  roles:
+    - role: holliefae.cmangos.cmangos_install
+    - role: holliefae.cmangos.cmangos_build
+      when: cmangos_build_images | default(false) | bool
+    - role: holliefae.cmangos.cmangos_deploy
+    - role: holliefae.cmangos.cmangos_db

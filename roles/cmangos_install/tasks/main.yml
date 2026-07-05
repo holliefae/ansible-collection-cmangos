@@ -1,0 +1,59 @@
+---
+
+- name: Ensure directories exist
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    recurse: true
+  loop:
+    - "{{ cmangos_install_config_path }}"
+  become: true
+
+- name: Clone upstream repository
+  ansible.builtin.git:
+    repo: "{{ cmangos_install_compose_repository }}"
+    version: "{{ cmangos_install_compose_version }}"
+    dest: "{{ cmangos_install_compose_repository_path }}"
+    force: true
+  become: true
+
+- name: Template worldserver config
+  ansible.builtin.template:
+    src: "{{ role_path }}/files/mangosd.conf"
+    dest: "{{ cmangos_install_config_path }}/mangosd.conf"
+    mode: "0755"
+    unsafe_writes: true
+  become: true
+
+- name: Template db config
+  ansible.builtin.template:
+    src: "{{ role_path }}/files/my.cnf"
+    dest: "{{ cmangos_install_config_path }}/my.cnf"
+    mode: "0755"
+    unsafe_writes: true
+  become: true
+
+- name: Slurp upstream compose file
+  ansible.builtin.slurp:
+    src: "{{ cmangos_install_compose_repository_path }}/docker-compose.yml"
+  register: cmangos_install_compose
+  become: true
+
+- name: Merge overrides to upstream compose
+  ansible.builtin.set_fact:
+    cmangos_install_project_definition: >-
+      {{ cmangos_install_compose.content
+      | b64decode
+      | from_yaml
+      | combine(
+      cmangos_install_compose_overrides,
+      recursive = True
+      )
+      }}
+
+- name: Ensure compose is written
+  ansible.builtin.copy:
+    content: "{{ cmangos_install_project_definition | to_nice_yaml(indent=2) }}"
+    dest: "{{ cmangos_install_path }}/docker-compose.yml"
+    remote_src: true
+  become: true

@@ -1,0 +1,63 @@
+---
+
+cmangos_install_path: "/opt/cmangos"
+
+cmangos_install_compose_repository: https://github.com/holliefae/cmangos-docker.git
+cmangos_install_compose_version: cc8c03d9c5d0667c2cb6e1f93aada78b15ef3ee8
+cmangos_install_compose_repository_path: "{{ cmangos_install_path }}/cmangos-docker"
+
+cmangos_install_config_path: "{{ cmangos_install_path }}/configs"
+cmangos_install_assets_path: "{{ cmangos_install_path }}/data"
+
+cmangos_install_db_superpwd: "{{ undef(hint='cmangos_install_db_superpwd needs a password defined to proceed') }}"
+cmangos_install_db_user: "cmangos"
+cmangos_install_db_pass: "{{ undef(hint='cmangos_install_db_pass needs a password defined to proceed') }}"
+
+cmangos_install_mangosd_port: "8085"
+cmangos_install_expansion: "classic"
+cmangos_install_motd: "cmangos"
+cmangos_install_realm_type: 0
+
+cmangos_install_environment:
+  WOW_CLIENT_PATH: "{{ cmangos_install_assets_path }}"
+  WOW_VERSION: "{{ cmangos_install_expansion }}"
+  MYSQL_SUPERPASS: "{{ cmangos_install_db_superpwd }}"
+  MANGOS_DBUSER: root
+  MANGOS_DBPASS: "{{ cmangos_install_db_superpwd }}"
+
+cmangos_install_default_tag: latest
+cmangos_install_default_registry: ghcr.io/Byloth
+cmangos_install_registry: >-
+  {{
+  cmangos_build_registry_address
+  if cmangos_build_images | default(false) | bool
+  else cmangos_install_default_registry
+  }}
+cmangos_install_tag: >-
+  {{
+  cmangos_build_image_tag
+  if cmangos_build_images | default(false) | bool
+  else cmangos_install_default_tag
+  }}
+
+cmangos_install_compose_overrides_default:
+  services:
+    mariadb:
+      volumes:
+        - mariadb_data:/var/lib/mysql
+        - "{{ cmangos_install_config_path }}/my.cnf:/etc/mysql/conf.d/my.cnf:ro"
+    mangosd:
+      image: "{{ cmangos_install_registry }}/cmangos/{{ cmangos_install_expansion }}:{{ cmangos_install_tag }}"
+      volumes:
+        - cmangos_mangosd_data:/var/lib/mangos:ro
+        - "{{ cmangos_install_config_path }}/mangosd.conf:/opt/mangos/conf/mangosd.conf:ro"
+    realmd:
+      image: "{{ cmangos_install_registry }}/cmangos/{{ cmangos_install_expansion }}:{{ cmangos_install_tag }}"
+
+cmangos_install_compose_overrides_extra: {}
+
+cmangos_install_compose_overrides: >-
+  {{
+  cmangos_install_compose_overrides_default
+  | combine(cmangos_install_compose_overrides_extra)
+  }}
