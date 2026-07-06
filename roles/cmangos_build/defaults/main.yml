@@ -1,11 +1,15 @@
 ---
 
-cmangos_build_repository_path: "{{ cmangos_install_path }}/build"
+cmangos_build_images_service_list:
+  - client-data
+  - db-import
+  - realmd
+  - mangosd
 
 cmangos_build_images_list:
-  - ac-authserver
-  - ac-worldserver
-  - ac-db-import
+  - "{{ cmangos_install_expansion }}"
+  - cmangos-db-import
+  - cmangos-client-data
 
 cmangos_build_push_images: true
 cmangos_build_image_tag: "{{ ansible_facts.date_time.date }}"

@@ -1,60 +1,19 @@
 ---
 
-- name: Clone builder repository
-  ansible.builtin.git:
-    repo: "{{ cmangos_build_repository }}"
-    version: "{{ cmangos_build_version }}"
-    dest: "{{ cmangos_build_repository_path }}"
-    force: true
-  become: true
-
-- name: Copy modules into builder directory
-  ansible.builtin.copy:
-    src: "{{ cmangos_install_modules_path }}/{{ item.key }}"
-    dest: "{{ cmangos_build_repository_path }}/modules"
-    remote_src: true
-  become: true
-  loop: "{{ cmangos_modules_dictionary | dict2items }}"
-
-- name: Slurp builder compose file
-  ansible.builtin.slurp:
-    src: "{{ cmangos_build_repository_path }}/docker-compose.yml"
-  register: cmangos_build_compose
-
-- name: Merge overrides to upstream compose
-  ansible.builtin.set_fact:
-    cmangos_build_project_definition: >-
-      {{ cmangos_build_compose.content
-      | b64decode
-      | from_yaml
-      | combine(
-      cmangos_build_compose_overrides,
-      recursive = True
-      )
-      }}
-
-- name: Ensure compose is written
-  ansible.builtin.copy:
-    content: "{{ cmangos_build_project_definition | to_nice_yaml(indent=2) }}"
-    dest: "{{ cmangos_build_repository_path }}/docker-compose.yml"
-  become: true
-  register: cmangos_build_compose_state
-
 - name: Check if images are available with existing tags
   community.docker.docker_image_info:
-    name: "{{ cmangos_build_registry_address }}/acore/ac-wotlk-worldserver:{{ cmangos_build_image_tag }}"
+    name: "{{ cmangos_build_registry_address }}/cmangos/{{ cmangos_install_expansion }}:{{ cmangos_build_image_tag }}"
   become: true
   register: cmangos_build_image_info
 
 - name: Build custom AzerothCore images
   ansible.builtin.shell: |
-    cd {{ cmangos_build_repository_path }}
-    docker compose build --no-cache {{ cmangos_build_images_list | join(' ') }}
+    cd {{ cmangos_install_compose_repository_path }}
+    docker compose build --no-cache {{ cmangos_build_images_service_list | join(' ') }}
   become: true
   changed_when: cmangos_build_image_info.images | length == 0
   when: cmangos_build_image_info.images | length == 0
-  environment:
-    DOCKER_IMAGE_TAG: "{{ cmangos_build_image_tag }}"
+  environment: "{{ cmangos_install_environment }}"
 
 - name: Ensure images are pushed
   ansible.builtin.include_tasks: push-images.yml

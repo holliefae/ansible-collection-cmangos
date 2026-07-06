@@ -2,7 +2,7 @@
 
 - name: Deploy cmangos compose
   community.docker.docker_compose_v2:
-    project_src: "{{ cmangos_install_path }}"
+    project_src: "{{ cmangos_install_compose_repository_path }}"
     state: "{{ cmangos_deploy_state }}"
     recreate: "{{ cmangos_deploy_rebuild }}"
     wait: true

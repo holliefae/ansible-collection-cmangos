@@ -3,7 +3,7 @@
 cmangos_install_path: "/opt/cmangos"
 
 cmangos_install_compose_repository: https://github.com/holliefae/cmangos-docker.git
-cmangos_install_compose_version: cc8c03d9c5d0667c2cb6e1f93aada78b15ef3ee8
+cmangos_install_compose_version: cbd9c29597d9c5df1c806c5dbd5f9c6f635ae3b5
 cmangos_install_compose_repository_path: "{{ cmangos_install_path }}/cmangos-docker"
 
 cmangos_install_config_path: "{{ cmangos_install_path }}/configs"
@@ -19,24 +19,25 @@ cmangos_install_motd: "cmangos"
 cmangos_install_realm_type: 0
 
 cmangos_install_environment:
-  WOW_CLIENT_PATH: "{{ cmangos_install_assets_path }}"
+  WOW_CLIENT_DIR: "{{ cmangos_install_assets_path }}"
   WOW_VERSION: "{{ cmangos_install_expansion }}"
   MYSQL_SUPERPASS: "{{ cmangos_install_db_superpwd }}"
   MANGOS_DBUSER: root
   MANGOS_DBPASS: "{{ cmangos_install_db_superpwd }}"
+  DOCKER_IMAGE_TAG: "{{ cmangos_build_image_tag }}"
 
 cmangos_install_default_tag: latest
-cmangos_install_default_registry: ghcr.io/Byloth
+cmangos_install_default_registry: ghcr.io/byloth
 cmangos_install_registry: >-
   {{
   cmangos_build_registry_address
-  if cmangos_build_images | default(false) | bool
+  if cmangos_build_images | default(true) | bool
   else cmangos_install_default_registry
   }}
 cmangos_install_tag: >-
   {{
   cmangos_build_image_tag
-  if cmangos_build_images | default(false) | bool
+  if cmangos_build_images | default(true) | bool
   else cmangos_install_default_tag
   }}
 
@@ -53,6 +54,9 @@ cmangos_install_compose_overrides_default:
         - "{{ cmangos_install_config_path }}/mangosd.conf:/opt/mangos/conf/mangosd.conf:ro"
     realmd:
       image: "{{ cmangos_install_registry }}/cmangos/{{ cmangos_install_expansion }}:{{ cmangos_install_tag }}"
+  volumes:
+    cmangos_mangosd_data:
+      external: false
 
 cmangos_install_compose_overrides_extra: {}
 

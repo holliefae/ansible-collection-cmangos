@@ -7,6 +7,6 @@
   roles:
     - role: holliefae.cmangos.cmangos_install
     - role: holliefae.cmangos.cmangos_build
-      when: cmangos_build_images | default(false) | bool
+      when: cmangos_build_images | default(true) | bool
     - role: holliefae.cmangos.cmangos_deploy
     - role: holliefae.cmangos.cmangos_db

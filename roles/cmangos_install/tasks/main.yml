@@ -54,6 +54,7 @@
 - name: Ensure compose is written
   ansible.builtin.copy:
     content: "{{ cmangos_install_project_definition | to_nice_yaml(indent=2) }}"
-    dest: "{{ cmangos_install_path }}/docker-compose.yml"
+    dest: "{{ cmangos_install_compose_repository_path }}/docker-compose.yml"
+    force: true
     remote_src: true
   become: true

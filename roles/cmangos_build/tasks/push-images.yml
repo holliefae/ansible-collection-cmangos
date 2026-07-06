@@ -1,17 +1,18 @@
 ---
 
-- name: Ensure images are tagged
+- name: Ensure built images are tagged for the registry
   community.docker.docker_image_tag:
-    name: "acore/ac-wotlk-{{ item | regex_replace('^ac-', '') }}"
-    tag: "{{ cmangos_build_image_tag }}"
+    name: "{{ registry_image if item == cmangos_install_expansion else item ~ ':latest' }}"
     repository:
-      - "{{ cmangos_build_registry_address }}/acore/ac-wotlk-{{ item | regex_replace('^ac-', '') }}"
+      - "{{ registry_image }}"
+  vars:
+    registry_image: "{{ cmangos_build_registry_address }}/cmangos/{{ item | regex_replace('^cmangos-', '') }}:{{ cmangos_build_image_tag }}"
   loop: "{{ cmangos_build_images_list }}"
   become: true
 
-- name: Ensure images are pushed
+- name: Ensure images are pushed to the registry
   community.docker.docker_image_push:
-    name: "{{ cmangos_build_registry_address }}/acore/ac-wotlk-{{ item | regex_replace('^ac-', '') }}"
+    name: "{{ cmangos_build_registry_address }}/cmangos/{{ item | regex_replace('^cmangos-', '') }}"
     tag: "{{ cmangos_build_image_tag }}"
   loop: "{{ cmangos_build_images_list }}"
   become: true
