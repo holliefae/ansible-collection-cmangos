@@ -3,7 +3,7 @@
 cmangos_install_path: "/opt/cmangos"
 
 cmangos_install_compose_repository: https://github.com/holliefae/cmangos-docker.git
-cmangos_install_compose_version: cbd9c29597d9c5df1c806c5dbd5f9c6f635ae3b5
+cmangos_install_compose_version: 00a0f439d9bf0fff4eb7fbdfe2d4c57a77cb7f13
 cmangos_install_compose_repository_path: "{{ cmangos_install_path }}/cmangos-docker"
 
 cmangos_install_config_path: "{{ cmangos_install_path }}/configs"
